@@ -1,0 +1,103 @@
+name: Build Memora Windows
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows Installer
+
+    runs-on: windows-latest
+
+    timeout-minutes: 30
+
+    steps:
+      - name: Download Source Code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Show Environment
+        run: |
+          node --version
+          npm --version
+
+      - name: Install Dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check Main Process Syntax
+        run: node --check main.cjs
+
+      - name: Check Preload Syntax
+        run: node --check preload.cjs
+
+      - name: Check Renderer Syntax
+        shell: pwsh
+        run: |
+          $html = Get-Content index.html -Raw
+          $match = [regex]::Match(
+            $html,
+            '(?s)<script>(.*?)</script>'
+          )
+
+          if (-not $match.Success) {
+            throw "Renderer script was not found."
+          }
+
+          Set-Content `
+            -Path renderer-check.cjs `
+            -Value $match.Groups[1].Value `
+            -Encoding utf8
+
+          node --check renderer-check.cjs
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Renderer syntax check failed."
+          }
+
+          Remove-Item renderer-check.cjs
+
+      - name: Test FSRS Engine
+        shell: pwsh
+        run: |
+          node -e "import('ts-fsrs').then(m => { const engine = m.fsrs({request_retention:0.9,enable_fuzz:false}); const result = engine.repeat(m.createEmptyCard(),new Date()); for(const i of [1,2,3,4]) { if(!result[i]?.card?.due) throw new Error('Invalid FSRS output'); } console.log('FSRS scheduling check passed'); }).catch(e => {console.error(e);process.exit(1)})"
+
+      - name: Build Memora Installer
+        run: npm run dist -- --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Verify Installer
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "release/Memora-Setup.exe")) {
+            throw "Installer was not generated."
+          }
+
+          Get-ChildItem release
+
+          Get-FileHash `
+            release/Memora-Setup.exe `
+            -Algorithm SHA256 |
+            Format-List |
+            Out-File release/SHA256.txt
+
+      - name: Upload Windows Installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Memora-Windows-Installer
+          path: |
+            release/Memora-Setup.exe
+            release/SHA256.txt
+          if-no-files-found: error
+          retention-days: 30
