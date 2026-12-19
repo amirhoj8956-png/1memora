@@ -1,0 +1,51 @@
+{
+  "name": "memora-desktop",
+  "version": "0.1.0",
+  "description": "Memora - Intelligent Flashcard and Learning Application",
+  "author": "Memora",
+  "license": "MIT",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "papaparse": "^5.5.3",
+    "ts-fsrs": "^5.0.0",
+    "write-file-atomic": "^6.0.0"
+  },
+  "devDependencies": {
+    "electron": "^41.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.memora.desktop",
+    "productName": "Memora",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "index.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Memora-Setup.exe",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Memora",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
