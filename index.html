@@ -1,0 +1,3225 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+
+<meta
+  http-equiv="Content-Security-Policy"
+  content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline';
+    style-src 'self' 'unsafe-inline';
+    img-src 'self' data:;
+    connect-src 'none';
+    object-src 'none';
+    base-uri 'none';
+  "
+>
+
+<title>Memora</title>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #0b1120;
+  --sidebar: #101827;
+  --surface: #151f32;
+  --surface2: #1d2a40;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #27354a;
+  --accent: #818cf8;
+  --green: #34d399;
+  --red: #fb7185;
+  --yellow: #fbbf24;
+}
+
+body.light {
+  --bg: #f4f6fb;
+  --sidebar: #ffffff;
+  --surface: #ffffff;
+  --surface2: #edf0f7;
+  --text: #172033;
+  --muted: #64748b;
+  --border: #dbe2ed;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Tahoma, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: var(--surface2);
+  color: var(--text);
+  padding: 10px 17px;
+  border-radius: 12px;
+  transition: 160ms;
+}
+
+button:hover {
+  filter: brightness(1.17);
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+input, textarea, select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  outline: none;
+  color: var(--text);
+  padding: 12px;
+  border-radius: 12px;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+input:focus, textarea:focus,
+select:focus {
+  border-color: var(--accent);
+}
+
+label {
+  display: block;
+  margin: 15px 0 6px;
+  color: var(--muted);
+}
+
+h1, h2, h3, p {
+  margin-top: 0;
+}
+
+h1 {
+  font-size: 25px;
+  margin-bottom: 7px;
+}
+
+h2 {
+  font-size: 19px;
+}
+
+h3 {
+  font-size: 16px;
+}
+
+small, .muted {
+  color: var(--muted);
+}
+
+.primary {
+  background: var(--accent);
+  color: #09111f;
+  font-weight: bold;
+}
+
+.danger {
+  color: var(--red);
+}
+
+.success {
+  color: var(--green);
+}
+
+.sidebar {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 235px;
+  background: var(--sidebar);
+  border-left: 1px solid var(--border);
+  padding: 22px 15px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.logo {
+  direction: ltr;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-align: center;
+  padding: 12px;
+  margin-bottom: 23px;
+  color: var(--accent);
+}
+
+.nav {
+  display: block;
+  width: 100%;
+  text-align: right;
+  background: transparent;
+  margin: 3px 0;
+  padding: 11px 14px;
+  color: var(--muted);
+}
+
+.nav.active {
+  background: color-mix(
+    in srgb,
+    var(--accent) 15%,
+    transparent
+  );
+  color: var(--accent);
+  font-weight: bold;
+}
+
+.nav:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 25px;
+}
+
+.main {
+  margin-right: 235px;
+}
+
+.topbar {
+  padding: 18px 30px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.content {
+  padding: 30px;
+  max-width: 1600px;
+  margin: auto;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 23px;
+  margin-bottom: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(190px, 1fr));
+  gap: 17px;
+  margin-bottom: 23px;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 22px;
+  border-radius: 20px;
+}
+
+.stat strong {
+  font-size: 30px;
+  display: block;
+  margin-top: 7px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.deck {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--accent);
+  padding: 19px;
+  border-radius: 17px;
+  margin: 13px 0;
+}
+
+.progress {
+  height: 9px;
+  background: var(--surface2);
+  border-radius: 12px;
+  margin: 17px 0;
+  overflow: hidden;
+}
+
+.progress div {
+  height: 100%;
+  border-radius: 12px;
+  background: var(--accent);
+  transition: width .25s;
+}
+
+.flashcard {
+  min-height: 340px;
+  padding: 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 880px;
+  margin: 25px auto;
+}
+
+.front {
+  font-size: 29px;
+  font-weight: bold;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.back {
+  font-size: 23px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--green);
+}
+
+.sep {
+  width: 85%;
+  height: 1px;
+  background: var(--border);
+  margin: 28px 0;
+}
+
+.center {
+  text-align: center;
+}
+
+.ratebar {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.ratebar button {
+  min-width: 125px;
+  min-height: 80px;
+  border: 1px solid currentColor;
+  font-weight: bold;
+}
+
+.ratebar small {
+  display: block;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.again {
+  color: #fb7185;
+}
+
+.hard {
+  color: #fbbf24;
+}
+
+.good {
+  color: #34d399;
+}
+
+.easy {
+  color: #60a5fa;
+}
+
+.chart {
+  height: 205px;
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  gap: 10px;
+  padding: 10px;
+  direction: ltr;
+}
+
+.chart-column {
+  height: 180px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  gap: 7px;
+}
+
+.chart-bar {
+  background: var(--accent);
+  width: 58%;
+  border-radius: 7px 7px 2px 2px;
+  min-height: 2px;
+}
+
+.cardrow {
+  padding: 15px 3px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cardrow:last-child {
+  border-bottom: 0;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 12px;
+  padding: 4px 10px;
+  background: var(--surface2);
+  color: var(--accent);
+  border-radius: 20px;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 38px;
+}
+
+dialog {
+  width: 580px;
+  max-width: 92vw;
+  max-height: 90vh;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 22px;
+  padding: 25px;
+}
+
+dialog::backdrop {
+  background: #0009;
+  backdrop-filter: blur(4px);
+}
+
+#toast {
+  position: fixed;
+  bottom: 25px;
+  left: 25px;
+  max-width: 470px;
+  background: #26374e;
+  color: white;
+  border: 1px solid #415575;
+  padding: 14px 22px;
+  border-radius: 15px;
+  z-index: 100;
+  display: none;
+  overflow-wrap: anywhere;
+}
+
+.map-wrap {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 20px;
+}
+
+.map-tree {
+  overflow: auto;
+  min-height: 440px;
+  direction: ltr;
+  padding: 15px;
+}
+
+.map-tree ul {
+  list-style: none;
+  padding-left: 28px;
+  border-left: 2px solid var(--border);
+}
+
+.map-tree li {
+  position: relative;
+  padding: 8px;
+}
+
+.map-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  padding: 8px 14px;
+  direction: auto;
+}
+
+.image-stage {
+  max-width: 900px;
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  direction: ltr;
+}
+
+.image-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 520px;
+}
+
+.mask {
+  position: absolute;
+  background: #6366f1;
+  border: 2px solid #c7d2fe;
+  border-radius: 4px;
+}
+
+#occlusionCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: 550px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.color-list {
+  display: flex;
+  gap: 13px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.color-list button {
+  width: 38px;
+  height: 38px;
+  border-radius: 100%;
+  border: 2px solid var(--border);
+}
+
+pre {
+  direction: ltr;
+  text-align: left;
+  background: var(--bg);
+  padding: 15px;
+  border-radius: 12px;
+  overflow: auto;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 8px;
+}
+
+@media(max-width:1100px) {
+  .sidebar {
+    width: 195px;
+  }
+
+  .main {
+    margin-right: 195px;
+  }
+
+  .content {
+    padding: 20px;
+  }
+
+  .map-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+  <div class="logo">◈ Memora</div>
+
+  <div id="navigation"></div>
+
+  <div class="sidebar-footer">
+    <button class="nav" onclick="go('settings')">
+      ⚙ تنظیمات
+    </button>
+
+    <button class="nav" onclick="memora.hide()">
+      ◌ اجرا در پس‌زمینه
+    </button>
+
+    <small>Memora Desktop 0.1.0</small>
+  </div>
+
+</aside>
+
+<main class="main">
+
+  <header class="topbar">
+
+    <strong id="pageTitle">داشبورد</strong>
+
+    <div class="actions">
+
+      <button onclick="toggleTheme()">
+        ◐ تغییر تم
+      </button>
+
+      <button onclick="deckDialog()">
+        ＋ دک جدید
+      </button>
+
+      <button class="primary" onclick="cardDialog()">
+        ＋ فلش‌کارت
+      </button>
+
+    </div>
+
+  </header>
+
+  <section id="content" class="content"></section>
+
+</main>
+
+<dialog id="modal"></dialog>
+
+<div id="toast"></div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const api = window.memora;
+
+let db;
+
+let page = "dashboard";
+
+let studyQueue = [];
+
+let currentCard = null;
+
+let answerVisible = false;
+
+let scheduleOptions = null;
+
+let sessionTotal = 0;
+
+let sessionDone = 0;
+
+let sessionStart = 0;
+
+let questionStart = 0;
+
+let busy = false;
+
+let importPreview = [];
+
+let mapNodes = [];
+
+let activeMapId = null;
+
+let occlusionImage = null;
+
+let occlusionData = "";
+
+let masks = [];
+
+let drawingStart = null;
+
+let toastTimer;
+
+const menu = [
+  ["dashboard", "⌂", "داشبورد"],
+  ["decks", "▤", "دک‌ها و پوشه‌ها"],
+  ["study", "▶", "مطالعه امروز"],
+  ["browser", "▥", "مرورگر کارت‌ها"],
+  ["import", "⇩", "ورود فلش‌کارت"],
+  ["export", "⇧", "خروجی گرفتن"],
+  ["mindmap", "⌘", "مایندمپ"],
+  ["occlusion", "▧", "پوشاندن تصویر"],
+  ["stats", "◫", "گزارش و آمار"]
+];
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]
+  );
+}
+
+function uid() {
+  return crypto.randomUUID();
+}
+
+function number(n) {
+  return Number(n).toLocaleString("fa-IR");
+}
+
+function dateText(timestamp) {
+  return new Date(timestamp)
+    .toLocaleDateString("fa-IR", {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+}
+
+function dayKey(timestamp) {
+  const date = new Date(timestamp);
+
+  return [
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
+  ].join("-");
+}
+
+function todayLogs() {
+  const today = dayKey(Date.now());
+
+  return db.logs.filter(
+    log => dayKey(log.time) === today
+  );
+}
+
+function dueCards(deckId = null) {
+  return db.cards.filter(card =>
+    (!deckId || card.deckId === deckId) &&
+    card.due <= Date.now()
+  );
+}
+
+function deckById(id) {
+  return db.decks.find(deck => deck.id === id);
+}
+
+function estimateMinutes(count) {
+  const times = db.logs
+    .slice(-200)
+    .map(log => log.duration)
+    .filter(t => t >= 1000 && t <= 120000);
+
+  const average = times.length
+    ? times.reduce((a, b) => a + b, 0) / times.length
+    : 15000;
+
+  return Math.ceil(count * average / 60000);
+}
+
+function toast(text) {
+  clearTimeout(toastTimer);
+
+  $("toast").textContent = text;
+
+  $("toast").style.display = "block";
+
+  toastTimer = setTimeout(() => {
+    $("toast").style.display = "none";
+  }, 4500);
+}
+
+api.onVoiceError(toast);
+
+async function save() {
+  try {
+    await api.save(db);
+    return true;
+  } catch (error) {
+    toast("خطا در ذخیره اطلاعات: " + error.message);
+
+    db = await api.load();
+
+    applyTheme();
+
+    return false;
+  }
+}
+
+function applyTheme() {
+  document.body.classList.toggle(
+    "light",
+    db.settings.theme === "light"
+  );
+
+  const color = /^#[a-fA-F0-9]{6}$/.test(
+    db.settings.accent
+  )
+    ? db.settings.accent
+    : "#818cf8";
+
+  document.documentElement.style.setProperty(
+    "--accent",
+    color
+  );
+}
+
+async function toggleTheme() {
+  db.settings.theme =
+    db.settings.theme === "dark"
+      ? "light"
+      : "dark";
+
+  applyTheme();
+
+  await save();
+}
+
+function modal(content) {
+  $("modal").innerHTML = content;
+
+  if (!$("modal").open) {
+    $("modal").showModal();
+  }
+}
+
+function closeModal() {
+  $("modal").close();
+}
+
+function go(target) {
+  page = target;
+
+  $("navigation").innerHTML = menu.map(item => `
+    <button
+      class="nav ${item[0] === target ? "active" : ""}"
+      onclick="go('${item[0]}')"
+    >
+      ${item[1]} &nbsp; ${item[2]}
+    </button>
+  `).join("");
+
+  $("pageTitle").textContent =
+    menu.find(item => item[0] === target)?.[2]
+    || "تنظیمات";
+
+  if (target !== "study") {
+    currentCard = null;
+  }
+
+  const pages = {
+    dashboard: dashboard,
+    decks: decksPage,
+    study: () => startStudy(),
+    browser: browserPage,
+    import: importPage,
+    export: exportPage,
+    mindmap: mindMapPage,
+    occlusion: occlusionPage,
+    stats: statsPage,
+    settings: settingsPage
+  };
+
+  pages[target]?.();
+
+  window.scrollTo(0, 0);
+}
+
+function stat(label, value, color = "var(--text)") {
+  return `
+    <div class="stat">
+      <span class="muted">${label}</span>
+      <strong style="color:${color}">
+        ${value}
+      </strong>
+    </div>
+  `;
+}
+
+function dashboard() {
+  const due = dueCards();
+
+  const logs = todayLogs();
+
+  const newCount = due.filter(
+    card => !card.reviews
+  ).length;
+
+  const reviewed = new Set(
+    logs.map(log => log.cardId)
+  );
+
+  const planned = new Set([
+    ...reviewed,
+    ...due.map(card => card.id)
+  ]);
+
+  const pendingIds = new Set(
+    due.map(card => card.id)
+  );
+
+  const finished = [...reviewed].filter(
+    id => !pendingIds.has(id)
+  ).length;
+
+  const percent = planned.size
+    ? Math.round(finished / planned.size * 100)
+    : 0;
+
+  $("content").innerHTML = `
+
+    <div class="row">
+
+      <div>
+        <h1>به ممورا خوش آمدی 👋</h1>
+
+        <p class="muted">
+          ${dateText(Date.now())}
+          — امروز یک قدم به یادگیری ماندگار نزدیک‌تر شو.
+        </p>
+      </div>
+
+      <button
+        class="primary"
+        onclick="go('study')"
+      >
+        ▶ شروع مطالعه امروز
+      </button>
+
+    </div>
+
+    <div class="grid">
+
+      ${stat(
+        "آماده مطالعه",
+        number(due.length),
+        "var(--accent)"
+      )}
+
+      ${stat(
+        "کارت جدید",
+        number(newCount),
+        "#60a5fa"
+      )}
+
+      ${stat(
+        "مرورهای انجام‌شده",
+        number(logs.length),
+        "var(--green)"
+      )}
+
+      ${stat(
+        "زمان تخمینی باقی‌مانده",
+        number(estimateMinutes(due.length)) + " دقیقه",
+        "var(--yellow)"
+      )}
+
+    </div>
+
+    <section class="panel">
+
+      <div class="row">
+        <strong>پیشرفت امروز</strong>
+        <strong>${number(percent)}٪</strong>
+      </div>
+
+      <div class="progress">
+        <div style="width:${percent}%"></div>
+      </div>
+
+      <small>
+        ${number(finished)} کارت تکمیل‌شده
+        از ${number(planned.size)} کارت فعال امروز
+      </small>
+
+    </section>
+
+    <section class="panel">
+
+      <div class="row">
+        <h2>برنامه مطالعاتی امروز</h2>
+
+        <button onclick="go('decks')">
+          مدیریت دک‌ها
+        </button>
+      </div>
+
+      ${db.decks.map(
+        (deck, index) => deckItem(deck, index)
+      ).join("") || `
+        <div class="empty">
+          هنوز دکی ایجاد نشده است.
+        </div>
+      `}
+
+    </section>
+
+    ${weeklyChart()}
+
+  `;
+}
+
+function deckItem(deck, index) {
+  const cards = db.cards.filter(
+    card => card.deckId === deck.id
+  );
+
+  const due = dueCards(deck.id);
+
+  const fresh = due.filter(
+    card => !card.reviews
+  ).length;
+
+  const color = /^#[0-9a-f]{6}$/i.test(deck.color)
+    ? deck.color
+    : "#818cf8";
+
+  return `
+
+    <div
+      class="deck"
+      style="border-right-color:${color}"
+    >
+
+      <div class="row">
+
+        <div>
+
+          <h3 dir="auto">
+            ${escapeHTML(deck.name)}
+          </h3>
+
+          <div class="muted">
+
+            ${number(cards.length)} کارت
+            ·
+            ${number(due.length)} آماده مطالعه
+            ·
+            ${number(fresh)} جدید
+            ·
+            ${number(estimateMinutes(due.length))} دقیقه
+
+          </div>
+
+          <span class="badge">
+            ${deck.algorithm === "leitner"
+              ? "جعبه لایتنر"
+              : "FSRS"}
+          </span>
+
+          ${deck.reminder ? `
+            <span class="badge">
+              ⏰ ${escapeHTML(deck.reminder)}
+            </span>
+          ` : ""}
+
+        </div>
+
+        <div class="actions">
+
+          <button onclick="deckDialog(${index})">
+            ویرایش
+          </button>
+
+          <button onclick="cardDialog(-1, ${index})">
+            ＋ کارت
+          </button>
+
+          <button
+            class="primary"
+            onclick="studyDeck(${index})"
+          >
+            ▶ مطالعه
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  `;
+}
+
+function decksPage() {
+  const folders = new Map();
+
+  db.decks.forEach((deck, index) => {
+    const parts = deck.name.split("/")
+      .map(part => part.trim())
+      .filter(Boolean);
+
+    const folder = parts.length > 1
+      ? parts.slice(0, -1).join(" / ")
+      : "بدون پوشه";
+
+    if (!folders.has(folder)) {
+      folders.set(folder, []);
+    }
+
+    folders.get(folder).push({ deck, index });
+  });
+
+  $("content").innerHTML = `
+
+    <div class="row">
+
+      <div>
+        <h1>کتابخانه من</h1>
+        <p class="muted">
+          برای دسته‌بندی از علامت / در نام دک استفاده کن.
+        </p>
+      </div>
+
+      <button
+        class="primary"
+        onclick="deckDialog()"
+      >
+        ＋ دک جدید
+      </button>
+
+    </div>
+
+    ${[...folders.entries()].map(([folder, items]) => `
+
+      <section class="panel">
+
+        <details open>
+
+          <summary style="cursor:pointer">
+            📁 ${escapeHTML(folder)}
+            — ${number(items.length)} دک
+          </summary>
+
+          ${items.map(
+            item => deckItem(item.deck, item.index)
+          ).join("")}
+
+        </details>
+
+      </section>
+
+    `).join("")}
+
+  `;
+}
+
+function deckDialog(index = -1) {
+  const deck = db.decks[index];
+
+  modal(`
+
+    <h2>${deck ? "ویرایش دک" : "ساخت دک جدید"}</h2>
+
+    <label>نام دک و مسیر پوشه</label>
+
+    <input
+      id="deckName"
+      dir="auto"
+      value="${escapeHTML(deck?.name || "")}"
+      placeholder="Languages / English / IELTS"
+    >
+
+    <label>الگوریتم مرور</label>
+
+    <select id="deckAlgorithm">
+
+      <option
+        value="fsrs"
+        ${deck?.algorithm !== "leitner" ? "selected" : ""}
+      >
+        FSRS — مرور هوشمند
+      </option>
+
+      <option
+        value="leitner"
+        ${deck?.algorithm === "leitner" ? "selected" : ""}
+      >
+        Leitner — جعبه لایتنر
+      </option>
+
+    </select>
+
+    <label>ساعت یادآوری روزانه</label>
+
+    <input
+      id="deckReminder"
+      type="time"
+      value="${escapeHTML(deck?.reminder || "")}"
+    >
+
+    <label>رنگ دک</label>
+
+    <input
+      id="deckColor"
+      type="color"
+      style="height:55px"
+      value="${escapeHTML(deck?.color || "#818cf8")}"
+    >
+
+    <p class="muted">
+      برای دریافت یادآوری برنامه را در پس‌زمینه نگه دار.
+    </p>
+
+    <div class="row">
+
+      <div class="actions">
+
+        <button
+          class="primary"
+          onclick="saveDeck(${index})"
+        >
+          ذخیره
+        </button>
+
+        <button onclick="closeModal()">
+          انصراف
+        </button>
+
+      </div>
+
+      ${deck ? `
+        <button
+          class="danger"
+          onclick="deleteDeck(${index})"
+        >
+          حذف دک
+        </button>
+      ` : ""}
+
+    </div>
+
+  `);
+
+  $("deckName").focus();
+}
+
+async function saveDeck(index) {
+  const name = $("deckName").value.trim();
+
+  if (!name) {
+    alert("نام دک را وارد کن.");
+    return;
+  }
+
+  const old = db.decks[index];
+
+  const algorithm = $("deckAlgorithm").value;
+
+  if (old && old.algorithm !== algorithm) {
+    const accepted = confirm(
+      "با تغییر الگوریتم، وضعیت زمان‌بندی کارت‌های این دک بازنشانی می‌شود. تاریخچه مرور باقی می‌ماند. ادامه می‌دهی؟"
+    );
+
+    if (!accepted) return;
+
+    db.cards.filter(
+      card => card.deckId === old.id
+    ).forEach(card => {
+      card.fsrs = null;
+      card.box = 0;
+      card.due = Date.now();
+    });
+  }
+
+  const deck = {
+    id: old?.id || uid(),
+    name,
+    algorithm,
+    reminder: $("deckReminder").value,
+    color: $("deckColor").value
+  };
+
+  if (old) db.decks[index] = deck;
+  else db.decks.push(deck);
+
+  if (await save()) {
+    closeModal();
+    go("decks");
+    toast("دک ذخیره شد.");
+  }
+}
+
+async function deleteDeck(index) {
+  const deck = db.decks[index];
+
+  const count = db.cards.filter(
+    card => card.deckId === deck.id
+  ).length;
+
+  if (!confirm(
+    `این دک و ${count} کارت آن حذف می‌شوند. ادامه می‌دهی؟`
+  )) return;
+
+  await api.backup();
+
+  db.cards = db.cards.filter(
+    card => card.deckId !== deck.id
+  );
+
+  db.decks.splice(index, 1);
+
+  if (await save()) {
+    closeModal();
+    go("decks");
+  }
+}
+
+function deckOptions(selected = 0) {
+  return db.decks.map((deck, index) => `
+
+    <option
+      value="${index}"
+      ${index === selected ? "selected" : ""}
+    >
+      ${escapeHTML(deck.name)}
+    </option>
+
+  `).join("");
+}
+
+function makeCard(deckId, front, back, extra = {}) {
+  return {
+    id: uid(),
+    deckId,
+    front,
+    back,
+    example: "",
+    hint: "",
+    tags: [],
+    created: Date.now(),
+    due: Date.now(),
+    reviews: 0,
+    lapses: 0,
+    box: 0,
+    fsrs: null,
+    ...extra
+  };
+}
+
+function cardDialog(index = -1, deckIndex = 0) {
+  if (!db.decks.length) {
+    deckDialog();
+    return;
+  }
+
+  const card = db.cards[index];
+
+  if (card) {
+    deckIndex = db.decks.findIndex(
+      deck => deck.id === card.deckId
+    );
+  }
+
+  modal(`
+
+    <h2>
+      ${card ? "ویرایش فلش‌کارت" : "فلش‌کارت جدید"}
+    </h2>
+
+    <label>دک مقصد</label>
+
+    <select id="cardDeck">
+      ${deckOptions(deckIndex)}
+    </select>
+
+    <div class="row">
+
+      <label>روی کارت / سؤال</label>
+
+      <button onclick="api.speak($('cardFront').value)">
+        🔊
+      </button>
+
+    </div>
+
+    <textarea
+      id="cardFront"
+      dir="auto"
+    >${escapeHTML(card?.front || "")}</textarea>
+
+    <div class="row">
+
+      <label>پشت کارت / پاسخ</label>
+
+      <button onclick="api.speak($('cardBack').value)">
+        🔊
+      </button>
+
+    </div>
+
+    <textarea
+      id="cardBack"
+      dir="auto"
+    >${escapeHTML(card?.back || "")}</textarea>
+
+    <label>مثال</label>
+
+    <input
+      id="cardExample"
+      dir="auto"
+      value="${escapeHTML(card?.example || "")}"
+    >
+
+    <label>راهنما</label>
+
+    <input
+      id="cardHint"
+      dir="auto"
+      value="${escapeHTML(card?.hint || "")}"
+    >
+
+    <label>تگ‌ها با کاما</label>
+
+    <input
+      id="cardTags"
+      dir="auto"
+      value="${escapeHTML((card?.tags || []).join(", "))}"
+    >
+
+    <br><br>
+
+    <div class="actions">
+
+      <button
+        class="primary"
+        onclick="saveCard(${index})"
+      >
+        ذخیره کارت
+      </button>
+
+      <button onclick="closeModal()">
+        انصراف
+      </button>
+
+    </div>
+
+  `);
+
+  $("cardFront").focus();
+}
+
+async function saveCard(index) {
+  const front = $("cardFront").value.trim();
+  const back = $("cardBack").value.trim();
+
+  if (!front || !back) {
+    alert("سؤال و پاسخ را وارد کن.");
+    return;
+  }
+
+  const deck = db.decks[Number($("cardDeck").value)];
+
+  const old = db.cards[index];
+
+  const card = old || makeCard(
+    deck.id,
+    front,
+    back
+  );
+
+  if (old && old.deckId !== deck.id) {
+    const former = deckById(old.deckId);
+
+    if (former?.algorithm !== deck.algorithm) {
+      card.fsrs = null;
+      card.box = 0;
+      card.due = Date.now();
+    }
+  }
+
+  Object.assign(card, {
+    front,
+    back,
+    deckId: deck.id,
+    hint: $("cardHint").value.trim(),
+    example: $("cardExample").value.trim(),
+    tags: $("cardTags").value
+      .split(/[,،]/)
+      .map(t => t.trim())
+      .filter(Boolean)
+  });
+
+  if (!old) db.cards.push(card);
+
+  if (await save()) {
+    closeModal();
+
+    toast("فلش‌کارت ذخیره شد.");
+
+    go(page === "study" ? "browser" : page);
+  }
+}
+
+function browserPage() {
+  $("content").innerHTML = `
+
+    <div class="row">
+
+      <h1>مرورگر فلش‌کارت‌ها</h1>
+
+      <span class="badge">
+        ${number(db.cards.length)} کارت
+      </span>
+
+    </div>
+
+    <section class="panel">
+
+      <input
+        id="searchCards"
+        placeholder="جستجو در سؤال، جواب، مثال و تگ‌ها..."
+        oninput="renderCards()"
+      >
+
+      <label>فیلتر دک</label>
+
+      <select
+        id="filterDeck"
+        onchange="renderCards()"
+      >
+
+        <option value="-1">تمام دک‌ها</option>
+
+        ${db.decks.map((deck, i) => `
+          <option value="${i}">
+            ${escapeHTML(deck.name)}
+          </option>
+        `).join("")}
+
+      </select>
+
+    </section>
+
+    <section class="panel" id="cardList"></section>
+
+  `;
+
+  renderCards();
+}
+
+function normalizeText(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/\u200c/g, " ");
+}
+
+function renderCards() {
+  const query = normalizeText(
+    $("searchCards").value.trim()
+  );
+
+  const deckIndex = Number($("filterDeck").value);
+
+  const selected = db.decks[deckIndex];
+
+  const cards = db.cards
+    .map((card, index) => ({card, index}))
+    .filter(({card}) => {
+      const text = normalizeText([
+        card.front,
+        card.back,
+        card.example,
+        ...(card.tags || [])
+      ].join(" "));
+
+      return text.includes(query) &&
+        (!selected || selected.id === card.deckId);
+    });
+
+  $("cardList").innerHTML = `
+
+    <small>
+      ${number(cards.length)} نتیجه
+      ${cards.length > 300
+        ? " — نمایش ۳۰۰ نتیجه اول"
+        : ""}
+    </small>
+
+    ${cards.slice(0, 300).map(({card, index}) => `
+
+      <div class="cardrow row">
+
+        <div style="max-width:65%">
+
+          <strong dir="auto">
+            ${escapeHTML(card.front)}
+          </strong>
+
+          <div dir="auto" class="muted">
+            ${escapeHTML(card.back)}
+          </div>
+
+          <small>
+            ${escapeHTML(deckById(card.deckId)?.name)}
+            · مرور بعدی:
+            ${dateText(card.due)}
+          </small>
+
+        </div>
+
+        <div class="actions">
+
+          <button
+            onclick="api.speak(db.cards[${index}].front)"
+          >
+            🔊
+          </button>
+
+          <button onclick="cardDialog(${index})">
+            ویرایش
+          </button>
+
+          <button
+            class="danger"
+            onclick="deleteCard(${index})"
+          >
+            حذف
+          </button>
+
+        </div>
+
+      </div>
+
+    `).join("") || `
+      <div class="empty">کارتی پیدا نشد.</div>
+    `}
+
+  `;
+}
+
+async function deleteCard(index) {
+  if (!confirm("این فلش‌کارت حذف شود؟")) return;
+
+  db.cards.splice(index, 1);
+
+  if (await save()) renderCards();
+}
+
+function studyDeck(index) {
+  page = "study";
+
+  $("pageTitle").textContent = "مطالعه";
+
+  startStudy(db.decks[index].id);
+}
+
+function startStudy(deckId = null) {
+  studyQueue = dueCards(deckId)
+    .sort((a, b) => a.due - b.due);
+
+  sessionTotal = studyQueue.length;
+  sessionDone = 0;
+  sessionStart = Date.now();
+
+  showQuestion();
+}
+
+function showQuestion() {
+  answerVisible = false;
+  scheduleOptions = null;
+
+  currentCard = studyQueue[0] || null;
+
+  if (!currentCard) {
+    $("content").innerHTML = `
+
+      <section class="panel center">
+
+        <div style="font-size:65px">✓</div>
+
+        <h1>مطالعه این جلسه تمام شد!</h1>
+
+        <p class="muted">
+          ${number(sessionDone)} کارت مرور شد.
+        </p>
+
+        <p>
+          زمان جلسه:
+          ${number(Math.round(
+            (Date.now() - sessionStart) / 1000
+          ))} ثانیه
+        </p>
+
+        <button
+          class="primary"
+          onclick="go('dashboard')"
+        >
+          بازگشت به داشبورد
+        </button>
+
+      </section>
+
+    `;
+
+    return;
+  }
+
+  questionStart = Date.now();
+
+  renderStudy();
+}
+
+function renderStudy() {
+  const card = currentCard;
+
+  if (!card) return;
+
+  const deck = deckById(card.deckId);
+
+  const progress = sessionTotal
+    ? sessionDone / sessionTotal * 100
+    : 0;
+
+  let imageHTML = "";
+
+  if (
+    card.imageId &&
+    db.images[card.imageId] &&
+    /^data:image\/(png|jpeg|webp);base64,/i.test(
+      db.images[card.imageId]
+    )
+  ) {
+    const mask = card.mask;
+
+    imageHTML = `
+
+      <div class="image-stage">
+
+        <img
+          src="${escapeHTML(db.images[card.imageId])}"
+          alt="Study image"
+        >
+
+        ${!answerVisible && mask ? `
+
+          <div
+            class="mask"
+            style="
+              left:${Number(mask.x) * 100}%;
+              top:${Number(mask.y) * 100}%;
+              width:${Number(mask.w) * 100}%;
+              height:${Number(mask.h) * 100}%;
+            "
+          ></div>
+
+        ` : ""}
+
+      </div>
+
+    `;
+  }
+
+  $("content").innerHTML = `
+
+    <div class="row">
+
+      <div>
+
+        <h2 dir="auto">
+          ${escapeHTML(deck?.name)}
+        </h2>
+
+        <span class="badge">
+          ${deck?.algorithm === "leitner"
+            ? "جعبه " + number((card.box || 0) + 1)
+            : "FSRS"}
+        </span>
+
+      </div>
+
+      <div>
+
+        ${number(sessionDone)}
+        از
+        ${number(sessionTotal)}
+
+        <button onclick="go('dashboard')">
+          خروج
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="progress">
+
+      <div style="width:${progress}%"></div>
+
+    </div>
+
+    <section class="panel flashcard">
+
+      ${imageHTML}
+
+      <div class="front" dir="auto">
+        ${escapeHTML(card.front)}
+      </div>
+
+      <button onclick="api.speak(currentCard.front)">
+        🔊 پخش سؤال
+      </button>
+
+      ${card.example ? `
+
+        <p dir="auto" style="margin-top:18px">
+
+          ${escapeHTML(card.example)}
+
+          <button
+            onclick="api.speak(currentCard.example)"
+          >
+            🔊
+          </button>
+
+        </p>
+
+      ` : ""}
+
+      ${card.hint && !answerVisible ? `
+
+        <details>
+
+          <summary style="cursor:pointer">
+            💡 نمایش راهنما
+          </summary>
+
+          ${escapeHTML(card.hint)}
+
+        </details>
+
+      ` : ""}
+
+      ${answerVisible ? `
+
+        <div class="sep"></div>
+
+        <div class="back" dir="auto">
+          ${escapeHTML(card.back)}
+        </div>
+
+        <button onclick="api.speak(currentCard.back)">
+          🔊 پخش پاسخ
+        </button>
+
+      ` : ""}
+
+    </section>
+
+    ${!answerVisible ? `
+
+      <div class="center">
+
+        <button
+          class="primary"
+          style="min-width:270px;padding:15px"
+          onclick="showAnswer()"
+        >
+          نمایش پاسخ — Space
+        </button>
+
+      </div>
+
+    ` : `
+
+      <div class="ratebar" dir="ltr">
+
+        ${[
+          [1, "again", "دوباره"],
+          [2, "hard", "سخت"],
+          [3, "good", "خوب"],
+          [4, "easy", "آسان"]
+        ].map(([rating, css, text]) => `
+
+          <button
+            class="${css}"
+            onclick="rate(${rating})"
+          >
+
+            ${text}
+
+            <small>
+              ${escapeHTML(
+                scheduleOptions[rating].interval
+              )}
+            </small>
+
+            <small>${rating}</small>
+
+          </button>
+
+        `).join("")}
+
+      </div>
+
+    `}
+
+    <p class="center muted" style="margin-top:25px">
+
+      Space: نمایش جواب
+      ·
+      R: پخش صدا
+      ·
+      1 تا 4: ارزیابی پاسخ
+
+    </p>
+
+  `;
+}
+
+async function showAnswer() {
+  if (!currentCard || answerVisible || busy) return;
+
+  busy = true;
+
+  try {
+    const card = currentCard;
+
+    const deck = deckById(card.deckId);
+
+    const options = await api.schedule(
+      card,
+      deck.algorithm
+    );
+
+    if (currentCard !== card) return;
+
+    scheduleOptions = options;
+    answerVisible = true;
+
+    renderStudy();
+
+  } catch (error) {
+    toast("خطا در محاسبه مرور: " + error.message);
+  } finally {
+    busy = false;
+  }
+}
+
+async function rate(rating) {
+  if (
+    !answerVisible ||
+    busy ||
+    !currentCard ||
+    !scheduleOptions
+  ) return;
+
+  busy = true;
+
+  try {
+    const card = currentCard;
+    const now = Date.now();
+    const next = scheduleOptions[rating];
+
+    const log = {
+      id: uid(),
+      cardId: card.id,
+      deckId: card.deckId,
+      time: now,
+      rating,
+      duration: now - questionStart,
+      oldDue: card.due,
+      newDue: next.due
+    };
+
+    card.due = next.due;
+    card.box = next.box;
+    card.fsrs = next.fsrs;
+
+    card.reviews = (card.reviews || 0) + 1;
+
+    if (rating === 1) {
+      card.lapses = (card.lapses || 0) + 1;
+    }
+
+    db.logs.push(log);
+
+    if (await save()) {
+      sessionDone++;
+      studyQueue.shift();
+      showQuestion();
+    } else {
+      go("dashboard");
+    }
+
+  } finally {
+    busy = false;
+  }
+}
+
+function importPage() {
+  importPreview = [];
+
+  $("content").innerHTML = `
+
+    <h1>ورود هوشمند فلش‌کارت</h1>
+
+    <p class="muted">
+      فایل یا متن تولیدشده توسط هوش مصنوعی را وارد کن.
+    </p>
+
+    <section class="panel">
+
+      <label>دک مقصد</label>
+
+      <select id="importDeck">
+        ${deckOptions()}
+      </select>
+
+      <label>انتخاب فایل</label>
+
+      <input
+        type="file"
+        id="importFile"
+        accept=".json,.txt,.csv,.tsv,.md"
+        onchange="readImportFile()"
+      >
+
+      <label>یا متن را اینجا Paste کن</label>
+
+      <textarea
+        id="importText"
+        dir="auto"
+        style="min-height:220px"
+        placeholder="Apple | سیب&#10;Book | کتاب"
+      ></textarea>
+
+      <br><br>
+
+      <button
+        class="primary"
+        onclick="previewImport()"
+      >
+        شناسایی و پیش‌نمایش
+      </button>
+
+    </section>
+
+    <section id="importResult"></section>
+
+  `;
+}
+
+async function readImportFile() {
+  const file = $("importFile").files[0];
+
+  if (!file) return;
+
+  if (file.size > 10000000) {
+    toast("حداکثر حجم فایل در این نسخه ۱۰ مگابایت است.");
+    return;
+  }
+
+  $("importText").value = await file.text();
+
+  await previewImport();
+}
+
+async function previewImport() {
+  try {
+    importPreview = await api.parseImport(
+      $("importText").value
+    );
+
+    $("importResult").innerHTML = `
+
+      <section class="panel">
+
+        <h2>
+          ${number(importPreview.length)}
+          کارت قابل شناسایی
+        </h2>
+
+        ${importPreview.slice(0, 30).map(card => `
+
+          <div class="cardrow">
+
+            <strong dir="auto">
+              ${escapeHTML(card.front)}
+            </strong>
+
+            <div class="muted" dir="auto">
+              ${escapeHTML(card.back)}
+            </div>
+
+          </div>
+
+        `).join("")}
+
+        <br>
+
+        <button
+          class="primary"
+          onclick="confirmImport()"
+          ${!importPreview.length ? "disabled" : ""}
+        >
+          وارد کردن تمام کارت‌ها
+        </button>
+
+        <p class="muted">
+          کارت‌هایی با سؤال و پاسخ یکسان رد می‌شوند.
+          حداکثر ۳۰ کارت در پیش‌نمایش نشان داده می‌شود.
+        </p>
+
+      </section>
+
+    `;
+
+  } catch (error) {
+    importPreview = [];
+
+    $("importResult").innerHTML = "";
+
+    toast("فرمت فایل قابل خواندن نیست: " + error.message);
+  }
+}
+
+async function confirmImport() {
+  const deck = db.decks[
+    Number($("importDeck").value)
+  ];
+
+  if (!deck) {
+    toast("ابتدا یک دک بساز.");
+    return;
+  }
+
+  const keys = new Set(
+    db.cards
+      .filter(card => card.deckId === deck.id)
+      .map(card => JSON.stringify([
+        normalizeText(card.front),
+        normalizeText(card.back)
+      ]))
+  );
+
+  let added = 0;
+
+  await api.backup();
+
+  for (const item of importPreview) {
+    const key = JSON.stringify([
+      normalizeText(item.front),
+      normalizeText(item.back)
+    ]);
+
+    if (keys.has(key)) continue;
+
+    keys.add(key);
+
+    db.cards.push(
+      makeCard(deck.id, item.front, item.back, {
+        hint: item.hint || "",
+        example: item.example || "",
+        tags: item.tags || []
+      })
+    );
+
+    added++;
+  }
+
+  if (await save()) {
+    toast(`${number(added)} فلش‌کارت وارد شد.`);
+    go("browser");
+  }
+}
+
+function exportPage() {
+  $("content").innerHTML = `
+
+    <h1>خروجی گرفتن</h1>
+
+    <section class="panel">
+
+      <h2>خروجی کارت‌ها</h2>
+
+      <label>انتخاب دک</label>
+
+      <select id="exportDeck">
+
+        <option value="-1">
+          تمام دک‌ها
+        </option>
+
+        ${db.decks.map((deck, index) => `
+          <option value="${index}">
+            ${escapeHTML(deck.name)}
+          </option>
+        `).join("")}
+
+      </select>
+
+      <br><br>
+
+      <button
+        class="primary"
+        onclick="exportCards()"
+      >
+        دانلود JSON کارت‌ها
+      </button>
+
+      <p class="muted">
+        این خروجی برای انتقال محتوای متنی کارت‌هاست.
+        برای تصاویر و تاریخچه مرور، نسخه کامل بگیر.
+      </p>
+
+    </section>
+
+    <section class="panel">
+
+      <h2>نسخه کامل کتابخانه</h2>
+
+      <p class="muted">
+        شامل دک‌ها، تصویرها، مایندمپ‌ها،
+        تنظیمات و تاریخچه مطالعه.
+      </p>
+
+      <button
+        class="primary"
+        onclick="exportLibrary()"
+      >
+        ذخیره نسخه کامل
+      </button>
+
+    </section>
+
+  `;
+}
+
+async function exportCards() {
+  const index = Number($("exportDeck").value);
+  const deck = db.decks[index];
+
+  const cards = db.cards
+    .filter(card => !deck || card.deckId === deck.id)
+    .map(card => ({
+      type: "basic",
+      deck: deckById(card.deckId)?.name,
+      front: card.front,
+      back: card.back,
+      example: card.example,
+      hint: card.hint,
+      tags: card.tags
+    }));
+
+  const output = {
+    version: "1.0",
+    deck: deck?.name || "All",
+    cards
+  };
+
+  const result = await api.exportFile(
+    JSON.stringify(output, null, 2),
+    "Memora-Cards.json"
+  );
+
+  if (result) toast("خروجی ذخیره شد.");
+}
+
+async function exportLibrary() {
+  const result = await api.exportFile(
+    JSON.stringify(db),
+    "Memora-Backup.json"
+  );
+
+  if (result) toast("نسخه کامل ذخیره شد.");
+}
+
+function weeklyChart() {
+  const days = [];
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date();
+
+    date.setDate(date.getDate() - i);
+
+    const count = db.logs.filter(
+      log => dayKey(log.time) === dayKey(date)
+    ).length;
+
+    days.push({
+      label: date.toLocaleDateString(
+        "fa-IR",
+        { weekday: "short" }
+      ),
+      count
+    });
+  }
+
+  const max = Math.max(
+    1,
+    ...days.map(day => day.count)
+  );
+
+  return `
+
+    <section class="panel">
+
+      <h2>فعالیت هفت روز گذشته</h2>
+
+      <div class="chart">
+
+        ${days.map(day => `
+
+          <div class="chart-column">
+
+            <small>${number(day.count)}</small>
+
+            <div
+              class="chart-bar"
+              style="height:${Math.round(
+                day.count / max * 125
+              )}px"
+            ></div>
+
+            <small>${day.label}</small>
+
+          </div>
+
+        `).join("")}
+
+      </div>
+
+    </section>
+
+  `;
+}
+
+function statsPage() {
+  const logs = db.logs;
+
+  const success = logs.filter(
+    log => log.rating > 1
+  ).length;
+
+  const accuracy = logs.length
+    ? number(Math.round(success / logs.length * 100)) + "٪"
+    : "—";
+
+  const time = logs.reduce(
+    (sum, log) => sum + Number(log.duration || 0),
+    0
+  );
+
+  const boxes = Array.from(
+    { length: 7 },
+    (_, i) => ({
+      box: i + 1,
+
+      count: db.cards.filter(card =>
+        deckById(card.deckId)?.algorithm === "leitner" &&
+        card.box === i
+      ).length
+    })
+  );
+
+  $("content").innerHTML = `
+
+    <h1>گزارش عملکرد</h1>
+
+    <div class="grid">
+
+      ${stat("کل کارت‌ها", number(db.cards.length))}
+
+      ${stat("کل مرورها", number(logs.length))}
+
+      ${stat(
+        "پاسخ‌های غیر Again",
+        accuracy,
+        "var(--green)"
+      )}
+
+      ${stat(
+        "زمان ثبت‌شده پاسخ",
+        number(Math.round(time / 60000)) + " دقیقه"
+      )}
+
+    </div>
+
+    ${weeklyChart()}
+
+    <section class="panel">
+
+      <h2>جعبه‌های لایتنر</h2>
+
+      <div class="grid">
+
+        ${boxes.map(box => `
+
+          <div class="stat">
+
+            <span class="muted">
+              جعبه ${number(box.box)}
+            </span>
+
+            <strong>
+              ${number(box.count)}
+            </strong>
+
+            <small>
+              ${number(
+                [1,2,4,8,15,30,60][box.box - 1]
+              )} روز
+            </small>
+
+          </div>
+
+        `).join("")}
+
+      </div>
+
+    </section>
+
+    <section class="panel">
+
+      <h2>تعداد مرورهای دارای موعد در روزهای آینده</h2>
+
+      ${Array.from({length: 7}, (_, i) => {
+        const date = new Date();
+
+        date.setDate(date.getDate() + i + 1);
+
+        const count = db.cards.filter(
+          card => dayKey(card.due) === dayKey(date)
+        ).length;
+
+        return `
+
+          <div class="cardrow row">
+
+            <span>${dateText(date)}</span>
+
+            <strong>${number(count)} کارت</strong>
+
+          </div>
+
+        `;
+      }).join("")}
+
+      <small>
+        این اعداد بر اساس موعد فعلی کارت‌ها هستند؛
+        پاسخ‌های آینده ممکن است آن‌ها را تغییر دهند.
+      </small>
+
+    </section>
+
+  `;
+}
+
+function mindMapPage() {
+  activeMapId = null;
+
+  $("content").innerHTML = `
+
+    <div class="row">
+
+      <h1>نقشه ذهنی</h1>
+
+      <button
+        class="primary"
+        onclick="saveMap()"
+      >
+        ذخیره نقشه
+      </button>
+
+    </div>
+
+    <section class="panel">
+
+      <div class="actions">
+
+        ${db.maps.map((map, index) => `
+          <button onclick="loadMap(${index})">
+            ${escapeHTML(map.title)}
+          </button>
+        `).join("")}
+
+      </div>
+
+      <label>عنوان نقشه</label>
+
+      <input
+        id="mapTitle"
+        placeholder="عنوان مایندمپ"
+      >
+
+    </section>
+
+    <div class="map-wrap">
+
+      <section class="panel">
+
+        <h3>Markdown</h3>
+
+        <textarea
+          dir="auto"
+          id="mapCode"
+          style="min-height:430px"
+          oninput="renderMap()"
+          placeholder="# موضوع اصلی&#10;## شاخه اول&#10;- زیرشاخه"
+        ></textarea>
+
+      </section>
+
+      <section class="panel">
+
+        <div class="row">
+
+          <h3>پیش‌نمایش زنده</h3>
+
+          <button onclick="mapToCards()">
+            تبدیل به فلش‌کارت
+          </button>
+
+        </div>
+
+        <div
+          class="map-tree"
+          id="mapPreview"
+        ></div>
+
+      </section>
+
+    </div>
+
+  `;
+
+  renderMap();
+}
+
+function renderMap() {
+  const lines = $("mapCode").value.split(/\r?\n/);
+
+  const root = {
+    text: "",
+    children: [],
+    level: 0
+  };
+
+  const stack = [root];
+
+  mapNodes = [];
+
+  let headingLevel = 0;
+
+  for (const raw of lines) {
+    if (!raw.trim()) continue;
+
+    let level;
+    let text;
+
+    const heading = raw.match(/^(#{1,6})\s+(.+)$/);
+
+    const list = raw.match(
+      /^(\s*)(?:[-*+]|\d+\.)\s+(.+)$/
+    );
+
+    if (heading) {
+      level = heading[1].length;
+      headingLevel = level;
+      text = heading[2];
+
+    } else if (list) {
+      level = headingLevel + 1 +
+        Math.floor(
+          list[1].replace(/\t/g, "  ").length / 2
+        );
+
+      text = list[2];
+
+    } else {
+      level = headingLevel + 1;
+      text = raw.trim();
+    }
+
+    text = text.replace(/\*\*/g, "");
+
+    while (
+      stack.length > 1 &&
+      stack[stack.length - 1].level >= level
+    ) {
+      stack.pop();
+    }
+
+    const parent = stack[stack.length - 1];
+
+    const node = {
+      level,
+      text,
+      parent: parent.text,
+      children: [],
+      index: mapNodes.length
+    };
+
+    mapNodes.push(node);
+
+    parent.children.push(node);
+
+    stack.push(node);
+  }
+
+  function tree(nodes) {
+    if (!nodes.length) return "";
+
+    return `
+
+      <ul>
+
+        ${nodes.map(node => `
+
+          <li>
+
+            <div class="map-node">
+
+              <span dir="auto">
+                ${escapeHTML(node.text)}
+              </span>
+
+              <button
+                onclick="api.speak(mapNodes[${node.index}].text)"
+              >
+                🔊
+              </button>
+
+            </div>
+
+            ${tree(node.children)}
+
+          </li>
+
+        `).join("")}
+
+      </ul>
+
+    `;
+  }
+
+  $("mapPreview").innerHTML = tree(root.children) ||
+    `<div class="empty">کد Markdown را وارد کن.</div>`;
+}
+
+async function saveMap() {
+  const title = $("mapTitle").value.trim();
+
+  const code = $("mapCode").value.trim();
+
+  if (!title || !code) {
+    toast("عنوان و متن مایندمپ را وارد کن.");
+    return;
+  }
+
+  const existing = db.maps.find(
+    map => map.id === activeMapId
+  );
+
+  if (existing) {
+    existing.title = title;
+    existing.code = code;
+
+  } else {
+    db.maps.push({
+      id: uid(),
+      title,
+      code
+    });
+  }
+
+  if (await save()) {
+    toast("نقشه ذهنی ذخیره شد.");
+    mindMapPage();
+  }
+}
+
+function loadMap(index) {
+  const map = db.maps[index];
+
+  activeMapId = map.id;
+
+  $("mapTitle").value = map.title;
+  $("mapCode").value = map.code;
+
+  renderMap();
+}
+
+async function mapToCards() {
+  const branches = mapNodes.filter(
+    node => node.children.length > 0
+  );
+
+  if (!branches.length) {
+    toast("برای تبدیل، حداقل یک شاخه فرزند لازم است.");
+    return;
+  }
+
+  if (!confirm(
+    `${branches.length} کارت از شاخه‌های این نقشه ساخته شود؟`
+  )) return;
+
+  const deck = {
+    id: uid(),
+    name: "Mind Maps / " +
+      ($("mapTitle").value.trim() || "New Map"),
+    algorithm: "fsrs",
+    reminder: "",
+    color: "#2dd4bf"
+  };
+
+  db.decks.push(deck);
+
+  branches.forEach(node => {
+    db.cards.push(
+      makeCard(
+        deck.id,
+        `زیرشاخه‌های «${node.text}» چیست؟`,
+        node.children.map(child => child.text).join("\n")
+      )
+    );
+  });
+
+  if (await save()) {
+    toast("فلش‌کارت‌ها ساخته شدند.");
+    go("decks");
+  }
+}
+
+function occlusionPage() {
+  occlusionImage = null;
+  occlusionData = "";
+  masks = [];
+
+  $("content").innerHTML = `
+
+    <h1>پوشاندن تصویر</h1>
+
+    <p class="muted">
+      تصویر را وارد کن و با کشیدن ماوس روی نوشته‌ها
+      ناحیه‌های مخفی بساز.
+    </p>
+
+    <section class="panel">
+
+      <label>دک مقصد</label>
+
+      <select id="imageDeck">
+        ${deckOptions()}
+      </select>
+
+      <label>تصویر</label>
+
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        onchange="loadOcclusionImage(this)"
+      >
+
+      <label>عنوان سؤال</label>
+
+      <input
+        id="imageQuestion"
+        value="نام قسمت پوشانده‌شده چیست؟"
+      >
+
+      <br><br>
+
+      <div class="actions">
+
+        <button onclick="undoMask()">
+          بازگشت
+        </button>
+
+        <button onclick="clearMasks()">
+          حذف پوشش‌ها
+        </button>
+
+        <button
+          class="primary"
+          onclick="createImageCards()"
+        >
+          ساخت فلش‌کارت تصویری
+        </button>
+
+        <span id="maskCount" class="badge">
+          ۰ پوشش
+        </span>
+
+      </div>
+
+    </section>
+
+    <section class="panel">
+
+      <canvas id="occlusionCanvas"></canvas>
+
+    </section>
+
+  `;
+
+  const canvas = $("occlusionCanvas");
+
+  canvas.onpointerdown = event => {
+    if (!occlusionImage) return;
+
+    canvas.setPointerCapture(event.pointerId);
+
+    drawingStart = pointOnCanvas(event);
+  };
+
+  canvas.onpointermove = event => {
+    if (!drawingStart) return;
+
+    drawMasks(
+      makeMask(drawingStart, pointOnCanvas(event))
+    );
+  };
+
+  canvas.onpointerup = event => {
+    if (!drawingStart) return;
+
+    const mask = makeMask(
+      drawingStart,
+      pointOnCanvas(event)
+    );
+
+    drawingStart = null;
+
+    if (mask.w > .008 && mask.h > .008) {
+      masks.push(mask);
+    }
+
+    drawMasks();
+  };
+
+  canvas.onpointercancel = () => {
+    drawingStart = null;
+    drawMasks();
+  };
+}
+
+function loadOcclusionImage(input) {
+  const file = input.files[0];
+
+  if (!file) return;
+
+  if (file.size > 8000000) {
+    toast("تصویر باید کمتر از ۸ مگابایت باشد.");
+    return;
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp"]
+    .includes(file.type)) {
+    toast("فرمت تصویر پشتیبانی نمی‌شود.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    const image = new Image();
+
+    image.onload = () => {
+      occlusionImage = image;
+
+      const canvas = $("occlusionCanvas");
+
+      const scale = Math.min(
+        1,
+        1800 / image.naturalWidth,
+        1800 / image.naturalHeight
+      );
+
+      canvas.width = Math.round(
+        image.naturalWidth * scale
+      );
+
+      canvas.height = Math.round(
+        image.naturalHeight * scale
+      );
+
+      const context = canvas.getContext("2d");
+
+      context.drawImage(
+        image,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+
+      occlusionData = canvas.toDataURL("image/png");
+
+      masks = [];
+
+      drawMasks();
+    };
+
+    image.src = reader.result;
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function pointOnCanvas(event) {
+  const rect = $("occlusionCanvas")
+    .getBoundingClientRect();
+
+  return {
+    x: Math.max(0, Math.min(
+      1,
+      (event.clientX - rect.left) / rect.width
+    )),
+
+    y: Math.max(0, Math.min(
+      1,
+      (event.clientY - rect.top) / rect.height
+    ))
+  };
+}
+
+function makeMask(a, b) {
+  return {
+    x: Math.min(a.x, b.x),
+    y: Math.min(a.y, b.y),
+    w: Math.abs(a.x - b.x),
+    h: Math.abs(a.y - b.y)
+  };
+}
+
+function drawMasks(temp = null) {
+  if (!occlusionImage) return;
+
+  const canvas = $("occlusionCanvas");
+
+  const context = canvas.getContext("2d");
+
+  const w = canvas.width;
+  const h = canvas.height;
+
+  context.clearRect(0, 0, w, h);
+
+  context.drawImage(occlusionImage, 0, 0, w, h);
+
+  const list = temp
+    ? [...masks, temp]
+    : masks;
+
+  list.forEach((mask, index) => {
+    context.fillStyle = "#6366f1";
+
+    context.fillRect(
+      mask.x * w,
+      mask.y * h,
+      mask.w * w,
+      mask.h * h
+    );
+
+    context.fillStyle = "white";
+    context.font = "18px sans-serif";
+
+    context.fillText(
+      String(index + 1),
+      mask.x * w + 5,
+      mask.y * h + 20
+    );
+  });
+
+  $("maskCount").textContent =
+    number(masks.length) + " پوشش";
+}
+
+function undoMask() {
+  masks.pop();
+  drawMasks();
+}
+
+function clearMasks() {
+  masks = [];
+  drawMasks();
+}
+
+async function createImageCards() {
+  if (!masks.length || !occlusionData) {
+    toast("ابتدا قسمت‌هایی از تصویر را بپوشان.");
+    return;
+  }
+
+  const deck = db.decks[
+    Number($("imageDeck").value)
+  ];
+
+  if (!deck) {
+    toast("ابتدا دک بساز.");
+    return;
+  }
+
+  const imageId = uid();
+
+  db.images[imageId] = occlusionData;
+
+  const question = $("imageQuestion").value.trim()
+    || "نام قسمت پوشانده‌شده چیست؟";
+
+  masks.forEach((mask, index) => {
+    db.cards.push(
+      makeCard(
+        deck.id,
+        question + " (" + (index + 1) + ")",
+        "قسمت مخفی تصویر آشکار شد.",
+        {
+          type: "image-occlusion",
+          imageId,
+          mask
+        }
+      )
+    );
+  });
+
+  if (await save()) {
+    toast(`${number(masks.length)} کارت تصویری ساخته شد.`);
+    go("decks");
+  }
+}
+
+function settingsPage() {
+  $("content").innerHTML = `
+
+    <h1>تنظیمات</h1>
+
+    <section class="panel">
+
+      <h2>ظاهر برنامه</h2>
+
+      <button onclick="toggleTheme()">
+        تغییر تم روشن و تاریک
+      </button>
+
+      <h3 style="margin-top:25px">
+        رنگ اصلی
+      </h3>
+
+      <div class="color-list">
+
+        ${[
+          "#818cf8",
+          "#2dd4bf",
+          "#60a5fa",
+          "#34d399",
+          "#fb7185",
+          "#c084fc",
+          "#fbbf24",
+          "#f97316"
+        ].map(color => `
+
+          <button
+            style="background:${color}"
+            onclick="changeAccent('${color}')"
+            aria-label="${color}"
+          ></button>
+
+        `).join("")}
+
+      </div>
+
+    </section>
+
+    <section class="panel">
+
+      <h2>صدا</h2>
+
+      <div class="actions">
+
+        <button
+          onclick="api.speak('Welcome to Memora')"
+        >
+          🔊 تست انگلیسی
+        </button>
+
+        <button
+          onclick="api.speak('به ممورا خوش آمدید')"
+        >
+          🔊 تست فارسی
+        </button>
+
+      </div>
+
+      <p class="muted">
+        پخش صوت به صداهای نصب‌شده و قابل دسترسی
+        در ویندوز وابسته است.
+      </p>
+
+    </section>
+
+    <section class="panel">
+
+      <h2>پشتیبان‌گیری و بازیابی</h2>
+
+      <div class="actions">
+
+        <button
+          class="primary"
+          onclick="manualBackup()"
+        >
+          پشتیبان‌گیری محلی
+        </button>
+
+        <button onclick="exportLibrary()">
+          ذخیره در محل دلخواه
+        </button>
+
+        <button onclick="restoreBackup()">
+          بازیابی نسخه پشتیبان
+        </button>
+
+      </div>
+
+      <p class="muted">
+        برنامه نسخه‌های پشتیبان روزانه را در پوشه
+        داده‌های محلی نگهداری می‌کند.
+      </p>
+
+    </section>
+
+    <section class="panel">
+
+      <h2>درباره برنامه</h2>
+
+      <p dir="ltr">
+        Memora Desktop — 0.1.0
+      </p>
+
+      <p class="muted">
+        مطالعه آفلاین، مرور فاصله‌دار،
+        جعبه لایتنر و ابزارهای یادگیری.
+      </p>
+
+    </section>
+
+  `;
+}
+
+async function changeAccent(color) {
+  db.settings.accent = color;
+
+  applyTheme();
+
+  await save();
+}
+
+async function manualBackup() {
+  try {
+    const location = await api.backup();
+
+    alert("نسخه پشتیبان ذخیره شد:\n" + location);
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+async function restoreBackup() {
+  if (!confirm(
+    "اطلاعات فعلی با نسخه پشتیبان انتخاب‌شده جایگزین می‌شود. ادامه می‌دهی؟"
+  )) return;
+
+  try {
+    const result = await api.restore();
+
+    if (result) {
+      db = result;
+
+      applyTheme();
+
+      go("dashboard");
+
+      toast("نسخه پشتیبان بازیابی شد.");
+    }
+  } catch (error) {
+    toast("خطا در بازیابی: " + error.message);
+  }
+}
+
+document.addEventListener("keydown", event => {
+  if ($("modal").open) return;
+
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(
+    event.target.tagName
+  )) return;
+
+  if (event.ctrlKey && event.key.toLowerCase() === "n") {
+    event.preventDefault();
+
+    cardDialog();
+
+    return;
+  }
+
+  if (page !== "study" || !currentCard) return;
+
+  if (event.code === "Space") {
+    event.preventDefault();
+    showAnswer();
+  }
+
+  if (/^[1-4]$/.test(event.key) && !event.repeat) {
+    rate(Number(event.key));
+  }
+
+  if (event.key.toLowerCase() === "r") {
+    api.speak(
+      answerVisible
+        ? currentCard.back
+        : currentCard.front
+    );
+  }
+
+  if (event.key === "Escape") {
+    go("dashboard");
+  }
+});
+
+window.addEventListener(
+  "unhandledrejection",
+  event => {
+    toast(
+      "خطا: " +
+      (event.reason?.message || String(event.reason))
+    );
+  }
+);
+
+async function initialize() {
+  db = await api.load();
+
+  applyTheme();
+
+  go("dashboard");
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
